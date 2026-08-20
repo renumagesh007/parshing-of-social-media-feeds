@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A premium Social Media Feed Aggregator, Parser, and Visualization dashboard utilizing pure vanilla HTML, CSS, and JS. Built for speed and visual excellence.">
+  <title>PulseFeed - Unified Social Media Parser & Dashboard</title>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div>
+        <div class="logo-container">
+          <div class="logo-icon">P</div>
+          <div class="logo-text">PulseFeed</div>
+        </div>
+        
+        <nav>
+          <ul class="nav-menu">
+            <li>
+              <a href="#" class="nav-item active" data-tab="feed" id="navFeed">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                Unified Feed
+              </a>
+            </li>
+            <li>
+              <a href="#" class="nav-item" data-tab="sources" id="navSources">
+                <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                Feed Manager
+              </a>
+            </li>
+            <li>
+              <a href="#" class="nav-item" data-tab="debugger" id="navDebugger">
+                <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                Parser Debugger
+              </a>
+            </li>
+            <li>
+              <a href="#" class="nav-item" data-tab="analytics" id="navAnalytics">
+                <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                Feed Analytics
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+      
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="user-avatar">AG</div>
+        <div class="user-info">
+          <span class="user-name">Antigravity Dev</span>
+          <span class="user-role">Workspace Administrator</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Top Dashboard Header & Stats -->
+      <header class="top-bar">
+        <h1>Dashboard Overview</h1>
+        
+        <div class="dashboard-stats">
+          <div class="stat-chip" id="statChipActive">
+            <span class="stat-dot"></span>
+            <span class="stat-label">Active Feeds:</span>
+            <span class="stat-value" id="statActiveFeeds">0</span>
+          </div>
+          <div class="stat-chip" id="statChipTotal">
+            <span class="stat-label">Total Posts:</span>
+            <span class="stat-value" id="statTotalPosts">0</span>
+          </div>
+          <div class="stat-chip" id="statChipSpeed">
+            <span class="stat-label">Engine Latency:</span>
+            <span class="stat-value" id="statParserSpeed">0.00 ms/p</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Views -->
+      <div class="content-body">
+        
+        <!-- Tab 1: Unified Feed view -->
+        <section class="tab-content active" id="feedTab">
+          <div class="feed-controls">
+            
+            <!-- Platform filter chips -->
+            <div class="platform-filters" id="platformFilters">
+              <button class="filter-btn active" data-platform="all">All</button>
+              <button class="filter-btn" data-platform="twitter">Twitter/X</button>
+              <button class="filter-btn" data-platform="reddit">Reddit</button>
+              <button class="filter-btn" data-platform="youtube">YouTube</button>
+              <button class="filter-btn" data-platform="instagram">Instagram</button>
+              <button class="filter-btn" data-platform="mastodon">Mastodon</button>
+              <button class="filter-btn" data-platform="rss">RSS / Atom</button>
+            </div>
+            
+            <!-- Search bar -->
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" class="search-input" id="searchInput" placeholder="Search posts, authors, or hashtags...">
+            </div>
+            
+          </div>
+          
+          <!-- Post grid -->
+          <div class="feed-grid" id="postsGrid">
+            <!-- Skeleton cards rendered before loading complete -->
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+            <div class="skeleton-card"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Feed Sources Manager -->
+        <section class="tab-content" id="sourcesTab">
+          <div class="layout-split">
+            
+            <!-- Form Card -->
+            <div class="panel-card">
+              <h2 class="panel-title">Add Feed Source</h2>
+              
+              <form id="addFeedForm">
+                <div class="form-group">
+                  <label class="form-label" for="feedName">Feed Name</label>
+                  <input type="text" class="form-input" id="feedName" placeholder="e.g. Reddit Tech" required>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="feedUrl">Feed XML / JSON URL</label>
+                  <input type="url" class="form-input" id="feedUrl" placeholder="https://example.com/feed.xml" required>
+                </div>
+                
+                <div class="form-group">
+                  <label class="form-label" for="feedType">Format Type</label>
+                  <select class="form-select" id="feedType">
+                    <option value="rss">RSS 2.0 Feed (XML)</option>
+                    <option value="atom">Atom Feed (XML)</option>
+                    <option value="json_feed">JSON Feed</option>
+                  </select>
+                </div>
+                
+                <button type="submit" class="btn-primary" id="btnSubmitFeed">
+                  <svg style="width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.5;" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Connect Feed Source
+                </button>
+              </form>
+            </div>
+            
+            <!-- Sources list Card -->
+            <div class="panel-card">
+              <h2 class="panel-title">Connected Sources</h2>
+              <div class="feed-sources-list" id="feedSourcesList">
+                <!-- Javascript will inject entries here -->
+              </div>
+            </div>
+            
+          </div>
+        </section>
+
+        <!-- Tab 3: Visual Parser Debugger Playground -->
+        <section class="tab-content" id="debuggerTab">
+          <div class="feed-controls" style="margin-bottom: 1.5rem;">
+            <div>
+              <h2 style="font-family: 'Outfit'; font-size: 1.5rem; margin-bottom: 0.25rem;">Visual Parser Playground</h2>
+              <p style="color: var(--text-muted); font-size: 0.85rem;">Select a parser type, pick a test preset below, paste raw feeds, and execute parsing step-by-step.</p>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; align-items: center;">
+              <select class="form-select" id="debuggerType" style="width: 180px;">
+                <option value="rss">RSS 2.0 (XML)</option>
+                <option value="atom">Atom (XML)</option>
+                <option value="json_feed">JSON Feed</option>
+                <option value="twitter">Twitter JSON</option>
+                <option value="instagram">Instagram HTML</option>
+                <option value="custom">Custom Rules</option>
+              </select>
+              
+              <button class="btn-primary" id="btnRunDebugger" style="width: 130px; box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);">
+                <svg style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5;" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                Parse Raw
+              </button>
+            </div>
+          </div>
+          
+          <!-- Debugger Presets Chips -->
+          <div style="margin-bottom: 1.5rem;">
+            <span class="form-label" style="margin-bottom: 0.35rem;">Load Demo Preset:</span>
+            <div class="preset-selector-chips" id="debuggerPresets">
+              <!-- Preset chips loaded via JS -->
+            </div>
+          </div>
+
+          <!-- Debugger main Workspace grid -->
+          <div class="debugger-grid">
+            
+            <!-- Left Pane: Editor raw textarea -->
+            <div class="editor-wrapper">
+              <div class="editor-header">
+                <span>RAW FEED SOURCE INPUT</span>
+                <span style="color: var(--text-muted);">Plain Text / XML / JSON</span>
+              </div>
+              <textarea class="raw-input-textarea" id="debuggerRawInput" placeholder="Paste XML, JSON or HTML raw feed contents..."></textarea>
+              
+              <!-- Custom rules configurator (Shows only when Custom Rules is selected) -->
+              <div class="panel-card hidden" id="customRulesConfig" style="margin-top: 1rem; padding: 1.25rem;">
+                <h3 style="font-size: 1rem; font-family:'Outfit'; margin-bottom: 0.75rem;">Custom Selector Rules Configuration</h3>
+                
+                <div class="form-group" style="margin-bottom: 0.75rem;">
+                  <label class="form-label" for="customFormat">Payload Format</label>
+                  <select class="form-select" id="customFormat" style="padding: 0.5rem 0.75rem;">
+                    <option value="xml">XML Document</option>
+                    <option value="html">HTML Document</option>
+                    <option value="json">JSON Schema</option>
+                  </select>
+                </div>
+                
+                <div class="custom-rules-editor">
+                  <!-- DOM queries -->
+                  <div>
+                    <span class="form-label" style="font-weight:700;">XML / HTML (CSS Selectors)</span>
+                    <div class="form-group">
+                      <label class="form-label" for="customItemSelector">Item Row Selector</label>
+                      <input type="text" class="form-input" id="customItemSelector" value="item" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customTitleSelector">Title Selector</label>
+                      <input type="text" class="form-input" id="customTitleSelector" value="title" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customLinkSelector">URL Link Selector</label>
+                      <input type="text" class="form-input" id="customLinkSelector" value="link" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customContentSelector">Body Content Selector</label>
+                      <input type="text" class="form-input" id="customContentSelector" value="description" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customAuthorSelector">Author Selector</label>
+                      <input type="text" class="form-input" id="customAuthorSelector" value="creator" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customImageSelector">Image/Media Selector</label>
+                      <input type="text" class="form-input" id="customImageSelector" value="thumbnail" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customDateSelector">Pub Date Selector</label>
+                      <input type="text" class="form-input" id="customDateSelector" value="pubDate" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                  </div>
+                  
+                  <!-- JSON Paths -->
+                  <div>
+                    <span class="form-label" style="font-weight:700;">JSON Path (Dot Notation)</span>
+                    <div class="form-group">
+                      <label class="form-label" for="customItemsPath">Items Array Path</label>
+                      <input type="text" class="form-input" id="customItemsPath" placeholder="items" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customTitlePath">Title Path</label>
+                      <input type="text" class="form-input" id="customTitlePath" placeholder="title" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customLinkPath">URL Link Path</label>
+                      <input type="text" class="form-input" id="customLinkPath" placeholder="url" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customContentPath">Body Content Path</label>
+                      <input type="text" class="form-input" id="customContentPath" placeholder="content_text" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customAuthorPath">Author Path</label>
+                      <input type="text" class="form-input" id="customAuthorPath" placeholder="author.name" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customImagePath">Image/Media Path</label>
+                      <input type="text" class="form-input" id="customImagePath" placeholder="image" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="customDatePath">Pub Date Path</label>
+                      <input type="text" class="form-input" id="customDatePath" placeholder="date_published" style="padding: 0.5rem 0.75rem;">
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Console steps log -->
+              <div class="logs-console" id="debuggerConsole">
+                <div class="console-line">[READY] Select preset and click Parse Raw to test engine outputs...</div>
+              </div>
+            </div>
+            
+            <!-- Right Pane: Parsed Abstract Syntax Tree -->
+            <div style="display: flex; flex-direction: column; height: 100%;">
+              <div class="editor-header" style="border-radius: var(--radius-md) var(--radius-md) 0 0;">
+                <span>PARSED SCHEMA STRUCTURE (AST)</span>
+                <span style="color: var(--accent-blue);">JSON Output</span>
+              </div>
+              <pre class="parsed-ast-container" id="debuggerAst">// Run parser to visualize schema...</pre>
+            </div>
+            
+          </div>
+        </section>
+
+        <!-- Tab 4: Analytics View -->
+        <section class="tab-content" id="analyticsTab">
+          <div class="analytics-grid">
+            
+            <!-- Platform Distribution -->
+            <div class="analytics-card">
+              <h3 class="analytics-header">Platform Aggregation</h3>
+              <div class="chart-container" id="analyticsBarChart">
+                <!-- Loaded via JS -->
+              </div>
+            </div>
+            
+            <!-- Sentiment Gauge -->
+            <div class="analytics-card">
+              <h3 class="analytics-header">Audience Sentiment Analysis</h3>
+              <div class="sentiment-display">
+                <div class="sentiment-meter">
+                  <span class="sentiment-val pos" id="posSentiment">0%</span>
+                  <span class="sentiment-label">Positive</span>
+                </div>
+                <div class="sentiment-meter">
+                  <span class="sentiment-val neu" id="neuSentiment">0%</span>
+                  <span class="sentiment-label">Neutral</span>
+                </div>
+                <div class="sentiment-meter">
+                  <span class="sentiment-val neg" id="negSentiment">0%</span>
+                  <span class="sentiment-label">Negative</span>
+                </div>
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">Based on lexical analysis of parsed keywords and feeds content.</p>
+            </div>
+            
+            <!-- Extract tag frequencies -->
+            <div class="analytics-card">
+              <h3 class="analytics-header">Trending Tags</h3>
+              <div class="tags-cloud" id="tagsCloud">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+            
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Detail Reader Overlay Modal -->
+  <div class="modal-overlay" id="postModal">
+    <div class="modal-content">
+      <button class="close-modal-btn" id="closeModal" title="Close overlay">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="modal-hero-image" id="modalHeroImage">
+        <!-- Rendered cover -->
+      </div>
+      <div class="modal-body" id="modalBody">
+        <!-- Details injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Utility Class styling rule override helper -->
+  <style>
+    .hidden { display: none !important; }
+  </style>
+
+  <!-- Javascript engine inclusions -->
+  <script src="mockData.js"></script>
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
